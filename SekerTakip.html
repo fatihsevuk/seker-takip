@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Kan Şekeri Takibi</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --low: #2563eb;
+      --low-bg: #dbeafe;
+      --normal: #16a34a;
+      --normal-bg: #dcfce7;
+      --borderline: #d97706;
+      --borderline-bg: #fef3c7;
+      --high: #dc2626;
+      --high-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.25);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 2px;
+    }
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 1rem;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.88rem;
+      padding: 11px;
+    }
+    .btn-csv {
+      background: #0284c7;
+      color: #fff;
+      font-size: 0.88rem;
+      padding: 11px;
+    }
+    .btn-clear {
+      background: transparent;
+      color: var(--high);
+      border: 1px solid #fecaca;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      width: auto;
+    }
+    canvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .record-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .glucose-badge {
+      min-width: 62px;
+      padding: 7px 8px;
+      border-radius: 11px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      line-height: 1.1;
+    }
+    .glucose-badge small {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+    .badge-low { background: var(--low-bg); color: var(--low); }
+    .badge-normal { background: var(--normal-bg); color: var(--normal); }
+    .badge-borderline { background: var(--borderline-bg); color: var(--borderline); }
+    .badge-high { background: var(--high-bg); color: var(--high); }
+    .record-meta {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .record-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.15rem;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+    .delete-btn:hover { color: var(--high); }
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span>🩸 Kan Şekeri Takibi</span>
+    <span style="font-size:0.75rem; background:rgba(255,255,255,0.18); padding:4px 9px; border-radius:999px;">Çevrimdışı Hazır</span>
+  </h1>
+  <p>Verileriniz güvenle bu cihazda saklanır.</p>
+</header>
+
+<div class="container">
+
+  <!-- Özet İstatistikler -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">Ortalama</div>
+      <div class="stat-value" id="avgVal">-</div>
+      <div class="stat-sub">mg/dL</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">En Düşük</div>
+      <div class="stat-value" id="minVal">-</div>
+      <div class="stat-sub">mg/dL</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">En Yüksek</div>
+      <div class="stat-value" id="maxVal">-</div>
+      <div class="stat-sub">mg/dL</div>
+    </div>
+  </div>
+
+  <!-- Yeni Ölçüm Formu -->
+  <div class="card">
+    <div class="card-title">Yeni Ölçüm Ekle</div>
+    <div class="form-row">
+      <div>
+        <label for="glucoseInput">Değer (mg/dL)</label>
+        <input type="number" id="glucoseInput" inputmode="numeric" placeholder="Örn: 105" min="20" max="700" />
+      </div>
+      <div>
+        <label for="typeInput">Ölçüm Zamanı</label>
+        <select id="typeInput">
+          <option value="Açlık">Açlık</option>
+          <option value="Tokluk (2. Saat)">Tokluk (2. Saat)</option>
+          <option value="Gece / Rastgele">Gece / Rastgele</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="dateInput">Tarih ve Saat</label>
+        <input type="datetime-local" id="dateInput" />
+      </div>
+      <div>
+        <label for="noteInput">Kısa Not (İsteğe bağlı)</label>
+        <input type="text" id="noteInput" placeholder="Kahvaltı öncesi, insülin..." />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addRecord()">+ Ölçümü Kaydet</button>
+  </div>
+
+  <!-- Paylaşım ve Dışa Aktarma -->
+  <div class="card">
+    <div class="card-title">Doktor veya Yakınınla Paylaş</div>
+    <div class="share-grid">
+      <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp Özeti</button>
+      <button class="btn btn-csv" onclick="exportCSV()">📊 Excel (CSV) İndir</button>
+    </div>
+  </div>
+
+  <!-- Grafik -->
+  <div class="card">
+    <div class="card-title">Son Ölçümler Grafiği</div>
+    <canvas id="trendChart" width="640" height="320"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:#2563eb;"></i> Düşük (&lt;70)</span>
+      <span><i class="dot" style="background:#16a34a;"></i> Normal</span>
+      <span><i class="dot" style="background:#d97706;"></i> Sınırda</span>
+      <span><i class="dot" style="background:#dc2626;"></i> Yüksek</span>
+    </div>
+  </div>
+
+  <!-- Kayıt Geçmişi -->
+  <div class="card">
+    <div class="card-title">
+      <span>Ölçüm Geçmişi (<span id="countVal">0</span>)</span>
+      <button class="btn btn-clear" onclick="clearAll()">Tümünü Sil</button>
+    </div>
+    <div class="record-list" id="recordList"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = "kan_sekeri_kayitlari_v1";
+  let records = [];
+
+  function setNowInput() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById("dateInput").value = now.toISOString().slice(0, 16);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  function evaluateGlucose(val, type) {
+    if (val < 70) return { label: "Düşük", cls: "badge-low", color: "#2563eb" };
+    if (type === "Açlık") {
+      if (val <= 100) return { label: "Normal", cls: "badge-normal", color: "#16a34a" };
+      if (val <= 125) return { label: "Sınırda", cls: "badge-borderline", color: "#d97706" };
+      return { label: "Yüksek", cls: "badge-high", color: "#dc2626" };
+    } else {
+      if (val < 140) return { label: "Normal", cls: "badge-normal", color: "#16a34a" };
+      if (val < 200) return { label: "Sınırda", cls: "badge-borderline", color: "#d97706" };
+      return { label: "Yüksek", cls: "badge-high", color: "#dc2626" };
+    }
+  }
+
+  function loadRecords() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      records = saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      records = [];
+    }
+    renderAll();
+  }
+
+  function saveRecords() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  function addRecord() {
+    const val = parseInt(document.getElementById("glucoseInput").value, 10);
+    const type = document.getElementById("typeInput").value;
+    const dateVal = document.getElementById("dateInput").value;
+    const note = document.getElementById("noteInput").value.trim();
+
+    if (!val || val < 20 || val > 700) {
+      showToast("Lütfen 20-700 arası geçerli bir değer girin.");
+      return;
+    }
+
+    const record = {
+      id: Date.now(),
+      value: val,
+      type: type,
+      datetime: dateVal || new Date().toISOString().slice(0, 16),
+      note: note
+    };
+
+    records.unshift(record);
+    records.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+    saveRecords();
+
+    document.getElementById("glucoseInput").value = "";
+    document.getElementById("noteInput").value = "";
+    setNowInput();
+    renderAll();
+    showToast("Ölçüm kaydedildi!");
+  }
+
+  function deleteRecord(id) {
+    records = records.filter(r => r.id !== id);
+    saveRecords();
+    renderAll();
+    showToast("Kayıt silindi.");
+  }
+
+  function clearAll() {
+    if (!records.length) return;
+    if (confirm("Tüm kan şekeri kayıtlarınız silinecek. Emin misiniz?")) {
+      records = [];
+      saveRecords();
+      renderAll();
+      showToast("Tüm kayıtlar temizlendi.");
+    }
+  }
+
+  function formatDateTR(dtStr) {
+    const d = new Date(dtStr);
+    if (isNaN(d)) return dtStr;
+    return d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+           " " + d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderAll() {
+    const countEl = document.getElementById("countVal");
+    const avgEl = document.getElementById("avgVal");
+    const minEl = document.getElementById("minVal");
+    const maxEl = document.getElementById("maxVal");
+    const listEl = document.getElementById("recordList");
+
+    countEl.textContent = records.length;
+
+    if (!records.length) {
+      avgEl.textContent = "-";
+      minEl.textContent = "-";
+      maxEl.textContent = "-";
+      listEl.innerHTML = '<div class="empty-state">Henüz ölçüm eklenmedi.<br/>Yukarıdan ilk ölçümünüzü girebilirsiniz.</div>';
+      drawChart([]);
+      return;
+    }
+
+    const vals = records.map(r => r.value);
+    const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    avgEl.textContent = avg;
+    minEl.textContent = Math.min(...vals);
+    maxEl.textContent = Math.max(...vals);
+
+    listEl.innerHTML = records.map(r => {
+      const ev = evaluateGlucose(r.value, r.type);
+      return `
+        <div class="record-item">
+          <div class="record-left">
+            <div class="glucose-badge ${ev.cls}">
+              ${r.value}
+              <small>${ev.label}</small>
+            </div>
+            <div>
+              <div class="record-meta">${r.type}</div>
+              <div class="record-sub">${formatDateTR(r.datetime)}${r.note ? " • " + escapeHtml(r.note) : ""}</div>
+            </div>
+          </div>
+          <button class="delete-btn" onclick="deleteRecord(${r.id})" title="Sil">✕</button>
+        </div>
+      `;
+    }).join("");
+
+    drawChart([...records].slice(0, 14).reverse());
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function drawChart(data) {
+    const canvas = document.getElementById("trendChart");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!data.length) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Grafik için ölçüm bekleniyor", w / 2, h / 2);
+      return;
+    }
+
+    const padL = 54, padR = 24, padT = 28, padB = 42;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const vals = data.map(d => d.value);
+    const minY = Math.min(60, ...vals) - 10;
+    const maxY = Math.max(180, ...vals) + 15;
+
+    const getY = v => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+    const getX = i => data.length === 1 ? padL + plotW / 2 : padL + (i / (data.length - 1)) * plotW;
+
+    // Referans çizgileri (70 ve 140)
+    [70, 140].forEach(ref => {
+      if (ref >= minY && ref <= maxY) {
+        const y = getY(ref);
+        ctx.strokeStyle = ref === 70 ? "#93c5fd" : "#fcd34d";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "20px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(ref, padL - 8, y + 6);
+      }
+    });
+
+    // Ana çizgi
+    if (data.length > 1) {
+      ctx.strokeStyle = "#0f766e";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      data.forEach((d, i) => {
+        const x = getX(i), y = getY(d.value);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // Noktalar ve etiketler
+    data.forEach((d, i) => {
+      const x = getX(i), y = getY(d.value);
+      const ev = evaluateGlucose(d.value, d.type);
+
+      ctx.fillStyle = ev.color;
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(d.value, x, y - 14);
+    });
+  }
+
+  function shareWhatsApp() {
+    if (!records.length) {
+      showToast("Paylaşmak için önce ölçüm ekleyin.");
+      return;
+    }
+    const vals = records.map(r => r.value);
+    const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+
+    let text = `🩸 *Kan Şekeri Takip Özeti*
+`;
+    text += `📊 Ortalama: *${avg} mg/dL* (En Düşük: ${min}, En Yüksek: ${max})
+`;
+    text += `📋 Toplam Ölçüm: ${records.length}
+
+`;
+    text += `*Son Ölçümler:*
+`;
+
+    records.slice(0, 15).forEach(r => {
+      const ev = evaluateGlucose(r.value, r.type);
+      text += `• ${formatDateTR(r.datetime)} | *${r.value} mg/dL* (${r.type} - ${ev.label})${r.note ? " [" + r.note + "]" : ""}
+`;
+    });
+
+    const url = "https://wa.me/?text=" + encodeURIComponent(text);
+    window.open(url, "_blank");
+  }
+
+  function exportCSV() {
+    if (!records.length) {
+      showToast("İndirmek için önce ölçüm ekleyin.");
+      return;
+    }
+    let csv = "﻿Tarih ve Saat;Değer (mg/dL);Ölçüm Zamanı;Durum;Not
+";
+    records.forEach(r => {
+      const ev = evaluateGlucose(r.value, r.type);
+      const safeNote = (r.note || "").replace(/;/g, ",");
+      csv += `${formatDateTR(r.datetime)};${r.value};${r.type};${ev.label};${safeNote}
+`;
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `kan-sekeri-raporu-${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+    showToast("Excel (CSV) raporu indirildi!");
+  }
+
+  setNowInput();
+  loadRecords();
+</script>
+</body>
+</html>
